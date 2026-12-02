@@ -5,6 +5,8 @@ import com.parking.parkinglot.ejb.CarsBean;
 import com.parking.parkinglot.ejb.UserBean;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.HttpConstraint;
+import jakarta.servlet.annotation.ServletSecurity;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -14,6 +16,7 @@ import java.io.IOException;
 import java.util.List;
 
 @WebServlet(name = "AddCar", value = "/AddCar")
+@ServletSecurity(@HttpConstraint(rolesAllowed = {"WRITE_CARS"}))
 public class AddCar extends HttpServlet {
 
     @Inject

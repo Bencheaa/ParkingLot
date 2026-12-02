@@ -4,17 +4,23 @@
 
 <t:pageTemplate pageTitle="Cars">
     <h1>Cars</h1>
-    <a href="${pageContext.request.contextPath}/AddCar" class="btn btn-primary btn-lg">Add Car</a>
+    <c:if test="${pageContext.request.isUserInRole('WRITE_CARS')}">
+        <a href="${pageContext.request.contextPath}/AddCar" class="btn btn-primary btn-lg">Add Car</a>
+    </c:if>
     <form method="POST" action="${pageContext.request.contextPath}/Cars">
-        <button type="submit" class="btn btn-danger my-3">Delete selected cars</button>
+        <c:if test="${pageContext.request.isUserInRole('WRITE_CARS')}">
+            <button type="submit" class="btn btn-danger my-3">Delete selected cars</button>
+        </c:if>
         <div class="container text-center">
             <c:forEach var="car" items="${cars}">
                 <div class="row align-items-center mb-2">
-                    <div class="col-auto">
-                        <input type="checkbox" class="form-check-input" name="car_ids"
-                               id="car_${car.id}" value="${car.id}">
-                        <label class="visually-hidden" for="car_${car.id}">Select <c:out value="${car.licensePlate}"/></label>
-                    </div>
+                    <c:if test="${pageContext.request.isUserInRole('WRITE_CARS')}">
+                        <div class="col-auto">
+                            <input type="checkbox" class="form-check-input" name="car_ids"
+                                   id="car_${car.id}" value="${car.id}">
+                            <label class="visually-hidden" for="car_${car.id}">Select <c:out value="${car.licensePlate}"/></label>
+                        </div>
+                    </c:if>
                     <div class="col">
                         <c:out value="${car.licensePlate}"/>
                     </div>
@@ -24,9 +30,11 @@
                     <div class="col">
                         <c:out value="${car.ownerName}"/>
                     </div>
-                    <div class="col">
-                        <a class="btn btn-secondary" href="${pageContext.request.contextPath}/EditCar?id=${car.id}">Edit Car</a>
-                    </div>
+                    <c:if test="${pageContext.request.isUserInRole('WRITE_CARS')}">
+                        <div class="col">
+                            <a class="btn btn-secondary" href="${pageContext.request.contextPath}/EditCar?id=${car.id}">Edit Car</a>
+                        </div>
+                    </c:if>
                 </div>
             </c:forEach>
         </div>
