@@ -30,9 +30,17 @@
                     <div class="col">
                         <c:out value="${car.ownerName}"/>
                     </div>
+                    <div class="col">
+                        <img src="${pageContext.request.contextPath}/CarPhotos?id=${car.id}"
+                             alt="Photo of <c:out value='${car.licensePlate}'/>" class="img-thumbnail"
+                             style="max-width: 150px; max-height: 100px;" loading="lazy">
+                    </div>
                     <c:if test="${pageContext.request.isUserInRole('WRITE_CARS')}">
                         <div class="col">
                             <a class="btn btn-secondary" href="${pageContext.request.contextPath}/EditCar?id=${car.id}">Edit Car</a>
+                        </div>
+                        <div class="col">
+                            <a class="btn btn-secondary" href="${pageContext.request.contextPath}/AddCarPhoto?id=${car.id}">Add Photo</a>
                         </div>
                     </c:if>
                 </div>

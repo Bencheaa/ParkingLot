@@ -1,6 +1,7 @@
 package com.parking.parkinglot.servlets;
 
 import com.parking.parkinglot.common.UserDto;
+import com.parking.parkinglot.ejb.InvoiceBean;
 import com.parking.parkinglot.ejb.UserBean;
 import jakarta.annotation.security.DeclareRoles;
 import jakarta.inject.Inject;
@@ -14,7 +15,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @WebServlet(name = "Users", value = "/Users")
 @DeclareRoles({"READ_USERS", "WRITE_USERS"})
@@ -24,11 +27,37 @@ public class Users extends HttpServlet {
     @Inject
     private UserBean userBean;
 
+    @Inject
+    private InvoiceBean invoiceBean;
+
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws
             ServletException, IOException {
         List<UserDto> users = userBean.findAllUsers();
         request.setAttribute("users", users);
+        request.setAttribute("invoices", userBean.findUsernamesByUserIds(invoiceBean.getUserIds()));
         request.getRequestDispatcher("/WEB-INF/pages/users.jsp").forward(request, response);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        String[] selectedUserIds = request.getParameterValues("user_ids");
+        if (selectedUserIds != null) {
+            Set<Long> userIds = new HashSet<>();
+            try {
+                for (String selectedUserId : selectedUserIds) {
+                    long userId = Long.parseLong(selectedUserId);
+                    if (userId <= 0) {
+                        throw new NumberFormatException();
+                    }
+                    userIds.add(userId);
+                }
+            } catch (NumberFormatException ex) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid user ID.");
+                return;
+            }
+            invoiceBean.getUserIds().addAll(userIds);
+        }
+        response.sendRedirect(request.getContextPath() + "/Users");
     }
 }

@@ -1,6 +1,8 @@
 package com.parking.parkinglot.ejb;
 
 import com.parking.parkinglot.common.CarDto;
+import com.parking.parkinglot.common.CarPhotoDto;
+import com.parking.parkinglot.entities.CarPhoto;
 import com.parking.parkinglot.entities.Cars;
 import com.parking.parkinglot.entities.User;
 import jakarta.ejb.EJBException;
@@ -48,6 +50,42 @@ public class CarsBean {
         LOG.info("findById");
         Cars car = entityManager.find(Cars.class, carId);
         return car == null ? null : copyCarToDto(car);
+    }
+
+    public void addPhotoToCar(Long carId, String filename, String fileType, byte[] fileContent) {
+        LOG.info("addPhotoToCar");
+        Cars car = entityManager.find(Cars.class, carId);
+        if (car == null) {
+            throw new IllegalArgumentException("Car not found.");
+        }
+
+        CarPhoto photo = car.getPhoto();
+        boolean newPhoto = photo == null;
+        if (newPhoto) {
+            photo = new CarPhoto();
+            photo.setCar(car);
+            car.setPhoto(photo);
+        }
+        // Updating the existing row keeps the one-photo constraint valid during replacement.
+        photo.setFilename(filename);
+        photo.setFileType(fileType);
+        photo.setFileContent(fileContent);
+        if (newPhoto) {
+            entityManager.persist(photo);
+        }
+    }
+
+    public CarPhotoDto findPhotoByCarId(Long carId) {
+        LOG.info("findPhotoByCarId");
+        List<CarPhoto> photos = entityManager
+                .createQuery("SELECT p FROM CarPhoto p WHERE p.car.id = :id", CarPhoto.class)
+                .setParameter("id", carId)
+                .getResultList();
+        if (photos.isEmpty()) {
+            return null;
+        }
+        CarPhoto photo = photos.get(0);
+        return new CarPhotoDto(photo.getId(), photo.getFilename(), photo.getFileType(), photo.getFileContent());
     }
 
     public boolean updateCar(Long carId, String licensePlate, String parkingSpot, Long userId) {

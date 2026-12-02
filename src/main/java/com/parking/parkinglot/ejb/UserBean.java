@@ -12,6 +12,7 @@ import jakarta.persistence.TypedQuery;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.logging.Logger;
 
@@ -54,6 +55,17 @@ public class UserBean {
         } catch (Exception ex) {
             throw new EJBException(ex);
         }
+    }
+
+    public Collection<String> findUsernamesByUserIds(Collection<Long> userIds) {
+        LOG.info("findUsernamesByUserIds");
+        if (userIds == null || userIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return entityManager.createQuery(
+                        "SELECT u.username FROM User u WHERE u.id IN :userIds ORDER BY u.username", String.class)
+                .setParameter("userIds", userIds)
+                .getResultList();
     }
 
     private List<UserDto> copyUsersToDto(List<User> users) {
