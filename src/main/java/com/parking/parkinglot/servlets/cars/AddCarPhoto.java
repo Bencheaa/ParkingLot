@@ -1,4 +1,4 @@
-package com.parking.parkinglot.servlets;
+package com.parking.parkinglot.servlets.cars;
 
 import com.parking.parkinglot.common.CarDto;
 import com.parking.parkinglot.ejb.CarsBean;
@@ -43,7 +43,7 @@ public class AddCarPhoto extends HttpServlet {
             return;
         }
         request.setAttribute("car", car);
-        request.getRequestDispatcher("/WEB-INF/pages/addCarPhoto.jsp").forward(request, response);
+        request.getRequestDispatcher("/WEB-INF/pages/cars/addCarPhoto.jsp").forward(request, response);
     }
 
     @Override
@@ -97,7 +97,7 @@ public class AddCarPhoto extends HttpServlet {
     private Long parseId(String value) {
         try {
             long id = Long.parseLong(value);
-            return id > 0 ? id : null;
+            return id;
         } catch (NumberFormatException ex) {
             return null;
         }

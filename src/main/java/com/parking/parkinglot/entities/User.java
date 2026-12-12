@@ -1,6 +1,10 @@
 package com.parking.parkinglot.entities;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,13 +17,19 @@ public class User {
     @Column(name = "id", nullable = false)
     private Long id;
 
-    @Column(name = "email")
+    @NotBlank(message = "The email is required.")
+    @Email(message = "The email address is not valid.")
+    @Size(max = 100, message = "The email must have at most 100 characters.")
+    @Column(name = "email", unique = true, nullable = false, length = 100)
     private String email;
 
-    @Column(name = "password")
+    @NotNull
+    @Column(name = "password", nullable = false)
     private String password;
 
-    @Column(name = "username")
+    @NotBlank(message = "The username is required.")
+    @Size(max = 100, message = "The username must have at most 100 characters.")
+    @Column(name = "username", unique = true, nullable = false, length = 100)
     private String username;
 
     public String getEmail() {
@@ -46,7 +56,7 @@ public class User {
         this.username = username;
     }
 
-    @OneToMany(mappedBy = "owner", orphanRemoval = true)
+    @OneToMany(mappedBy = "owner")
     private List<Cars> cars = new ArrayList<>();
 
     public List<Cars> getCars() {

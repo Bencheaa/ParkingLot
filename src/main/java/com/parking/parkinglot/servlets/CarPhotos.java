@@ -23,9 +23,6 @@ public class CarPhotos extends HttpServlet {
         Long carId;
         try {
             carId = Long.parseLong(request.getParameter("id"));
-            if (carId <= 0) {
-                throw new NumberFormatException();
-            }
         } catch (NumberFormatException ex) {
             response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid car ID.");
             return;

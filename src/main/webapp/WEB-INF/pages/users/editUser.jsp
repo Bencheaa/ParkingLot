@@ -2,32 +2,36 @@
 <%@taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
-<t:pageTemplate pageTitle="Add User">
-    <h1>Add User</h1>
+<t:pageTemplate pageTitle="Edit User">
+    <h1>Edit User</h1>
     <c:if test="${not empty message}">
         <div class="alert alert-danger" role="alert"><c:out value="${message}"/></div>
     </c:if>
-    <form method="POST" action="${pageContext.request.contextPath}/AddUser" class="needs-validation" novalidate>
+    <form method="POST" action="${pageContext.request.contextPath}/EditUser" class="needs-validation" novalidate>
+        <input type="hidden" name="id" value="${user.id}">
         <div class="mb-3">
             <label for="username" class="form-label">Username</label>
-            <input type="text" class="form-control" id="username" name="username" autocomplete="username" required>
+            <input type="text" class="form-control" id="username" name="username" autocomplete="username"
+                   value="<c:out value='${user.username}'/>" maxlength="100" required>
             <div class="invalid-feedback">Please enter a username.</div>
         </div>
         <div class="mb-3">
             <label for="email" class="form-label">Email</label>
-            <input type="email" class="form-control" id="email" name="email" autocomplete="email" required>
+            <input type="email" class="form-control" id="email" name="email" autocomplete="email"
+                   value="<c:out value='${user.email}'/>" maxlength="100" required>
             <div class="invalid-feedback">Please enter a valid email address.</div>
         </div>
         <div class="mb-3">
             <label for="password" class="form-label">Password</label>
-            <input type="password" class="form-control" id="password" name="password" autocomplete="new-password" required>
-            <div class="invalid-feedback">Please enter a password.</div>
+            <input type="password" class="form-control" id="password" name="password" autocomplete="new-password"
+                   aria-describedby="password_help">
+            <div id="password_help" class="form-text">Leave empty to keep the current password.</div>
         </div>
         <div class="mb-3">
             <label for="user_groups" class="form-label">User groups</label>
-            <select class="form-select" id="user_groups" name="user_groups" multiple size="4">
+            <select class="form-select" id="user_groups" name="user_groups" multiple size="5">
                 <c:forEach var="userGroup" items="${userGroups}">
-                    <option value="${userGroup}"><c:out value="${userGroup}"/></option>
+                    <option value="${userGroup}" ${not empty selectedGroups and selectedGroups.contains(userGroup) ? 'selected' : ''}><c:out value="${userGroup}"/></option>
                 </c:forEach>
             </select>
         </div>

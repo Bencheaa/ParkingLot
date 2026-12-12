@@ -7,9 +7,12 @@ import com.parking.parkinglot.entities.Cars;
 import com.parking.parkinglot.entities.User;
 import jakarta.ejb.EJBException;
 import jakarta.ejb.Stateless;
+import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,6 +24,9 @@ public class CarsBean {
 
     @PersistenceContext
     EntityManager entityManager;
+
+    @Inject
+    Validator validator;
 
     public List<CarDto> findAllCars() {
         LOG.info("findAllCars");
@@ -91,17 +97,56 @@ public class CarsBean {
     public boolean updateCar(Long carId, String licensePlate, String parkingSpot, Long userId) {
         LOG.info("updateCar");
         Cars car = entityManager.find(Cars.class, carId);
+        User user = entityManager.find(User.class, userId);
+        if (car == null || user == null) {
+            return false;
+        }
         car.setLicensePlate(licensePlate);
         car.setParkingSpot(parkingSpot);
 
-        User oldUser=car.getOwner();
+        User oldUser = car.getOwner();
         oldUser.getCars().remove(car);
 
-        User user=entityManager.find(User.class, userId);
         user.getCars().add(car);
         car.setOwner(user);
 
         return true;
+    }
+
+    /**
+     * Checks the values against the constraints of the Cars entity and against the other cars.
+     * An empty list means the car can be saved.
+     */
+    public List<String> validateCar(Long carId, String licensePlate, String parkingSpot, Long userId) {
+        LOG.info("validateCar");
+        List<String> errors = new ArrayList<>();
+        for (ConstraintViolation<Cars> violation : validator.validateValue(Cars.class, "licensePlate", licensePlate)) {
+            errors.add(violation.getMessage());
+        }
+        for (ConstraintViolation<Cars> violation : validator.validateValue(Cars.class, "parkingSpot", parkingSpot)) {
+            errors.add(violation.getMessage());
+        }
+        if (isUsedByAnotherCar("SELECT c.id FROM Cars c WHERE c.licensePlate = :value", licensePlate, carId)) {
+            errors.add("Another car already has this license plate.");
+        }
+        if (isUsedByAnotherCar("SELECT c.id FROM Cars c WHERE c.parkingSpot = :value", parkingSpot, carId)) {
+            errors.add("Another car already uses this parking spot.");
+        }
+        if (userId == null || entityManager.find(User.class, userId) == null) {
+            errors.add("Choose an existing owner.");
+        }
+        return errors;
+    }
+
+    private boolean isUsedByAnotherCar(String query, String value, Long carId) {
+        if (value == null) {
+            return false;
+        }
+        return entityManager.createQuery(query, Long.class)
+                .setParameter("value", value)
+                .getResultList()
+                .stream()
+                .anyMatch(id -> !id.equals(carId));
     }
 
     public void deleteCarsByIds(List<Long> carIds) {

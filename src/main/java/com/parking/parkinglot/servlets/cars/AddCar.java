@@ -1,5 +1,6 @@
-package com.parking.parkinglot.servlets;
+package com.parking.parkinglot.servlets.cars;
 
+import com.parking.parkinglot.common.CarDto;
 import com.parking.parkinglot.common.UserDto;
 import com.parking.parkinglot.ejb.CarsBean;
 import com.parking.parkinglot.ejb.UserBean;
@@ -30,18 +31,39 @@ public class AddCar extends HttpServlet {
             throws ServletException, IOException {
         List<UserDto> users = usersBean.findAllUsers();
         request.setAttribute("users", users);
-        request.getRequestDispatcher("/WEB-INF/pages/addCar.jsp").forward(request, response);
+        request.getRequestDispatcher("/WEB-INF/pages/cars/addCar.jsp").forward(request, response);
     }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        String licensePlate = request.getParameter("license_plate");
-        String parkingSpot = request.getParameter("parking_spot");
-        Long userId = Long.parseLong(request.getParameter("owner_id"));
+        String licensePlate = trim(request.getParameter("license_plate"));
+        String parkingSpot = trim(request.getParameter("parking_spot"));
+        Long userId = parseId(request.getParameter("owner_id"));
+
+        List<String> errors = carsBean.validateCar(null, licensePlate, parkingSpot, userId);
+        if (!errors.isEmpty()) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            request.setAttribute("message", String.join(" ", errors));
+            request.setAttribute("car", new CarDto(null, licensePlate, parkingSpot, null, userId));
+            doGet(request, response);
+            return;
+        }
 
         carsBean.createCar(licensePlate, parkingSpot, userId);
 
         response.sendRedirect(request.getContextPath() + "/Cars");
+    }
+
+    private String trim(String value) {
+        return value == null ? null : value.trim();
+    }
+
+    private Long parseId(String value) {
+        try {
+            return Long.parseLong(value);
+        } catch (NumberFormatException ex) {
+            return null;
+        }
     }
 }

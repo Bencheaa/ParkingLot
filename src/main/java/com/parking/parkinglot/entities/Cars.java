@@ -1,14 +1,20 @@
 package com.parking.parkinglot.entities;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "cars")
 public class Cars {
-    @Column(name = "parking_spot")
+    @NotNull(message = "The parking spot is required.")
+    @Size(min = 3, max = 100, message = "The parking spot must have between 3 and 100 characters.")
+    @Column(name = "parking_spot", unique = true, nullable = false, length = 100)
     private String parkingSpot;
 
-    @Column(name = "license_plate")
+    @NotNull(message = "The license plate is required.")
+    @Size(min = 3, max = 100, message = "The license plate must have between 3 and 100 characters.")
+    @Column(name = "license_plate", unique = true, nullable = false, length = 100)
     private String licensePlate;
 
     @Id

@@ -9,6 +9,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Lob;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(name = "car_photos")
@@ -18,10 +20,15 @@ public class CarPhoto {
     @Column(name = "id", nullable = false)
     private Long id;
 
+    @NotBlank
+    @Column(nullable = false)
     private String filename;
 
+    @NotBlank
+    @Column(nullable = false)
     private String fileType;
 
+    @NotNull
     @Lob
     @Column(nullable = false)
     private byte[] fileContent;
