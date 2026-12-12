@@ -25,7 +25,7 @@
         </div>
         <div class="mb-3">
             <label for="user_groups" class="form-label">User groups</label>
-            <select class="form-select" id="user_groups" name="user_groups" multiple size="4">
+            <select class="form-select" id="user_groups" name="user_groups" multiple size="5">
                 <c:forEach var="userGroup" items="${userGroups}">
                     <option value="${userGroup}"><c:out value="${userGroup}"/></option>
                 </c:forEach>

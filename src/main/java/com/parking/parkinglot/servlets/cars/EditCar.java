@@ -1,8 +1,9 @@
-package com.parking.parkinglot.servlets;
+package com.parking.parkinglot.servlets.cars;
 
 import com.parking.parkinglot.common.CarDto;
 import com.parking.parkinglot.ejb.CarsBean;
 import com.parking.parkinglot.ejb.UserBean;
+import jakarta.ejb.EJBException;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.HttpConstraint;
@@ -42,7 +43,7 @@ public class EditCar extends HttpServlet {
 
         request.setAttribute("car", car);
         request.setAttribute("users", usersBean.findAllUsers());
-        request.getRequestDispatcher("/WEB-INF/pages/editCar.jsp").forward(request, response);
+        request.getRequestDispatcher("/WEB-INF/pages/cars/editCar.jsp").forward(request, response);
     }
 
     @Override
@@ -58,8 +59,15 @@ public class EditCar extends HttpServlet {
             return;
         }
 
-        if (!carsBean.updateCar(carId, licensePlate.trim(), parkingSpot.trim(), ownerId)) {
-            response.sendError(HttpServletResponse.SC_NOT_FOUND, "Car or owner not found.");
+        try {
+            if (!carsBean.updateCar(carId, licensePlate.trim(), parkingSpot.trim(), ownerId)) {
+                response.sendError(HttpServletResponse.SC_NOT_FOUND, "Car or owner not found.");
+                return;
+            }
+        } catch (EJBException ex) {
+            // the backend validation (Bean Validation / unique columns) rejected the data
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST,
+                    "Invalid car: license plate and parking spot need 3-100 characters and must be unique.");
             return;
         }
 

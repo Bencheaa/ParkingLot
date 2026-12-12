@@ -46,6 +46,11 @@ public class CarsBean {
                 car.getOwner().getUsername(), car.getOwner().getId());
     }
 
+    public long countCars() {
+        LOG.info("countCars");
+        return entityManager.createQuery("SELECT COUNT(c) FROM Cars c", Long.class).getSingleResult();
+    }
+
     public CarDto findById(Long carId) {
         LOG.info("findById");
         Cars car = entityManager.find(Cars.class, carId);

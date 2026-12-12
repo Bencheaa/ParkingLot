@@ -18,4 +18,8 @@
         <role-name>WRITE_USERS</role-name>
         <group-name>WRITE_USERS</group-name>
     </security-role-mapping>
+    <security-role-mapping>
+        <role-name>INVOICING</role-name>
+        <group-name>INVOICING</group-name>
+    </security-role-mapping>
 </glassfish-web-app>

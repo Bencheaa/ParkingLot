@@ -1,4 +1,4 @@
-package com.parking.parkinglot.servlets;
+package com.parking.parkinglot.servlets.users;
 
 import com.parking.parkinglot.common.UserDto;
 import com.parking.parkinglot.ejb.InvoiceBean;
@@ -20,9 +20,9 @@ import java.util.List;
 import java.util.Set;
 
 @WebServlet(name = "Users", value = "/Users")
-@DeclareRoles({"READ_USERS", "WRITE_USERS"})
+@DeclareRoles({"READ_USERS", "WRITE_USERS", "INVOICING"})
 @ServletSecurity(value = @HttpConstraint(rolesAllowed = {"READ_USERS"}),
-        httpMethodConstraints = @HttpMethodConstraint(value = "POST", rolesAllowed = {"WRITE_USERS"}))
+        httpMethodConstraints = @HttpMethodConstraint(value = "POST", rolesAllowed = {"INVOICING"}))
 public class Users extends HttpServlet {
     @Inject
     private UserBean userBean;
@@ -35,8 +35,11 @@ public class Users extends HttpServlet {
             ServletException, IOException {
         List<UserDto> users = userBean.findAllUsers();
         request.setAttribute("users", users);
-        request.setAttribute("invoices", userBean.findUsernamesByUserIds(invoiceBean.getUserIds()));
-        request.getRequestDispatcher("/WEB-INF/pages/users.jsp").forward(request, response);
+        // only users from the INVOICING group can see the invoicing data
+        if (request.isUserInRole("INVOICING")) {
+            request.setAttribute("invoices", userBean.findUsernamesByUserIds(invoiceBean.getUserIds()));
+        }
+        request.getRequestDispatcher("/WEB-INF/pages/users/users.jsp").forward(request, response);
     }
 
     @Override

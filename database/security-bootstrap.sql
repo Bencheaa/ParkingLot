@@ -19,3 +19,7 @@ WHERE NOT EXISTS (SELECT 1 FROM `usergroups` WHERE `username` = 'admin' AND `use
 INSERT INTO `usergroups` (`id`, `usergroup`, `username`)
 SELECT -4, 'READ_USERS', 'admin'
 WHERE NOT EXISTS (SELECT 1 FROM `usergroups` WHERE `username` = 'admin' AND `usergroup` = 'READ_USERS');
+
+INSERT INTO `usergroups` (`id`, `usergroup`, `username`)
+SELECT -5, 'INVOICING', 'admin'
+WHERE NOT EXISTS (SELECT 1 FROM `usergroups` WHERE `username` = 'admin' AND `usergroup` = 'INVOICING');
